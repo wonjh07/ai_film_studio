@@ -1,219 +1,200 @@
 ---
 name: ai-film-studio
-description: AI 영화 프리프로덕션을 설계한다. 러프 아이디어나 기존 시나리오를 스토리, 트리트먼트, 시나리오, 샷 리스트, 에셋·연속성 바이블, 고정 2x2 스토리보드, 개별 샷 제작 명세로 발전시킬 때 사용한다. 최종 영상 생성·편집만 요청한 경우에는 사용하지 않는다.
+description: AI 영화 프리프로덕션을 최소 산출물과 세 번의 승인 게이트로 고정 2x2 스토리보드 완성까지 설계한다. 러프 아이디어나 기존 시나리오를 타임코드 시나리오, 샷 리스트, 통합 에셋·연속성 바이블과 2x2 스토리보드로 발전시킬 때 사용한다. 기본 파이프라인은 STORYBOARD_LOCKED에서 종료한다. 개별 패널 이미지 분리·정밀화·업스케일, 최종 샷 렌더링, 애니매틱, 영상 생성·편집은 별도 명시 요청이 있을 때만 수행한다.
 ---
 
 # AI Film Studio
 
-AI 영화의 아이디어 개발부터 제작 가능한 스토리보드와 개별 샷 명세까지 일관된 프리프로덕션 워크플로를 수행한다.
+아이디어를 제작 가능한 고정 2x2 스토리보드까지 발전시킨다. 사용자에게는 간결한 하나의 흐름으로 보이게 하고, 내부 산출물은 필요한 최소한만 유지한다.
 
-## 핵심 범위
+## 결과 범위
 
-포함:
-- 프로젝트 브리프와 제작 제약 정의
-- Creative Intent, 로그라인, 시놉시스, 비트 시트, 트리트먼트
-- 씬 리스트와 시나리오
-- 씬 비트 분석, 샷 리스트, 시작·종료 프레임, 편집점
-- 캐릭터·의상·로케이션·소품·차량·효과 브레이크다운
-- 에셋 및 연속성 바이블
-- 개별 샷 이미지 명세
-- 고정 2x2 스토리보드 페이지 설계
-- 애니매틱 준비용 타임라인 정보
-- 단계별 QA와 변경 영향 분석
+기본 결과:
+
+- 프로젝트 상태와 Creative Intent
+- 타임코드 시나리오
+- 샷 리스트
+- 통합 에셋·연속성 바이블과 필요한 참조 이미지
+- 고정 2x2 스토리보드 매니페스트와 보드 이미지
+- 두 번의 결정론적 검증
 
 기본 제외:
-- 최종 영상 클립 생성
-- 립싱크, 음성 합성, 음악 생성
-- 본편 편집, 색보정, 마스터 출력
 
-사용자가 명시적으로 요청하면 제외 범위를 위한 제작 명세나 인계 문서는 만들 수 있지만, 해당 작업을 완료한 것으로 간주하지 않는다.
+- 개별 패널 이미지 생성·분리·재생성
+- 개별 이미지 정밀화·업스케일
+- 최종 샷 이미지와 애니매틱
+- 영상·음성·음악 생성과 본편 편집
 
-## 시작 시 판단
+제외 범위는 사용자가 별도 요청에서 명시한 경우에만 독립 작업으로 수행한다. 스토리보드 승인은 후속 이미지 제작의 자동 승인이 아니다.
 
-먼저 다음 중 작업 모드를 판별한다.
+## 작업 모드
 
-1. `FULL_PIPELINE`: 아이디어부터 순서대로 진행
-2. `PARTIAL_STAGE`: 기존 자료를 받아 특정 단계만 수행
-3. `REVISION`: 확정 또는 생성된 결과의 일부 수정
-4. `QA_ONLY`: 결과물을 변경하지 않고 검사만 수행
+다음 중 하나로 시작한다.
 
-기존 자료가 있으면 완료된 단계를 반복하지 않는다. 현재 프로젝트 상태가 없으면 `templates/project-brief.md`를 기준으로 최소 브리프를 만든다.
+1. `FULL_PIPELINE`: 아이디어부터 스토리보드까지 진행
+2. `PARTIAL_STAGE`: 기존 자료를 받아 필요한 단계만 수행
+3. `REVISION`: 승인된 내용의 일부 수정
+4. `QA_ONLY`: 결과를 변경하지 않고 검사
+
+기존 자료와 승인된 단계를 반복하지 않는다.
+
+## 최소 문서 원칙
+
+한 정보에는 하나의 원본만 둔다.
+
+- `project-state.json`: 브리프, 현재 상태, 승인, 가정, 미해결 항목의 원본
+- `screenplay.md`: 사람이 검토하는 타임코드 시나리오의 원본
+- `shot-list.json`: 샷과 지속시간의 원본
+- `asset-registry.json`: 캐릭터·의상·로케이션·소품·효과와 연속성의 원본
+- `storyboard-manifest.json`: 보드 배치, 이미지 경로와 승인의 원본
+
+JSON 원본을 새로 만들거나 구조를 수정할 때 해당 스키마를 읽는다.
+
+- Project state: `references/schemas/project-state.schema.json`
+- Shot list: `references/schemas/shot-list.schema.json`
+- Asset registry: `references/schemas/asset-registry.schema.json`
+- Storyboard manifest: `references/schemas/storyboard-manifest.schema.json`
+
+기본적으로 같은 내용을 Markdown과 JSON 양쪽에 수작업으로 만들지 않는다. 사람이 읽을 보기가 추가로 필요하면 원본에서 생성하고, 그 보기를 별도 상태 원본으로 관리하지 않는다.
+
+다음 문서는 기본 산출물로 만들지 않는다.
+
+- 별도 Story Bible
+- `screenplay.json`
+- `shot-list.md`
+- `asset-registry.md`
+- 개별 character, location, brand sheet
+- 별도 storyboard plan
+- 일반적인 단계 Lock을 기록하는 decision log
+- 프롬프트 로그와 workflow retrospective
+
+사용자가 재현 기록이나 회고를 요청한 경우에만 관련 로그를 만든다. Decision Log는 정상적인 승인 전이가 아니라 예외, 정책 변경, 기존 결정의 대체가 있을 때만 사용한다.
 
 ## 운영 원칙
 
-- 사용자에게는 하나의 제작 워크플로로 보이게 한다.
-- 내부적으로 Story, Screenplay, Shot Design, Asset Bible, Storyboard, QA 역할을 구분한다.
-- 사용자가 제공한 원안과 AI가 추가한 내용을 구분한다.
-- 미지정 사항은 작업을 막지 않는 범위에서 가정하고 `assumptions`에 기록한다.
-- 핵심 방향을 바꾸는 가정은 확정하지 말고 `unresolved_items`에 둔다.
+- 사용자 원안과 AI 확장을 구분한다.
+- 사소한 누락은 가정으로 기록하고 진행한다.
+- 결과의 핵심을 바꾸는 미지정 사항만 질문한다.
 - 확정된 결과를 후속 단계가 임의로 변경하지 않는다.
-- QA는 기본적으로 오류를 보고하고 수정안을 제안하되 원본을 자동 변경하지 않는다.
-- 자연어 문서와 구조화 데이터를 함께 유지한다.
-- ID, 버전, 2x2 페이지 분할 등 결정론적 작업은 가능하면 `scripts/film_project.py`를 사용한다.
+- 문제를 발견해도 생성 결과를 자동 수정·재생성·교체하지 않는다.
+- 현재 결과, 실제 영향과 선택지를 보고하고 사용자의 명시적 승인을 기다린다.
+- 프로젝트 검증은 자동으로 실행하고, 통과 자체를 별도 승인 단계로 만들지 않는다.
+- 샘플 프로젝트 회귀 테스트와 스킬 구조 검사는 스킬 개발 시에만 수행한다.
+- ID와 2x2 페이지 분할은 `scripts/film_project.py`를 사용한다.
 
-## 상태와 승인 지점
+## 상태와 승인 게이트
 
 상태 순서:
 
-`IDEA → STORY_DRAFT → STORY_LOCKED → SCREENPLAY_DRAFT → SCRIPT_LOCKED → SHOT_LIST_DRAFT → SHOT_LIST_LOCKED → ASSET_BIBLE_DRAFT → ASSET_LOCKED → STORYBOARD_DRAFT → STORYBOARD_LOCKED → ANIMATIC_READY`
+`IDEA → CONCEPT_DRAFT → CONCEPT_LOCKED → PLAN_DRAFT → PLAN_LOCKED → STORYBOARD_DRAFT → STORYBOARD_LOCKED`
 
-권장 승인 지점:
-- Creative Intent 확정
-- Story Lock
-- Script Lock
-- Shot List Lock
-- Asset Bible Lock
-- Storyboard Lock
+사용자 승인 게이트는 세 번만 둔다.
 
-사용자가 이전 단계의 확정 내용을 수정하면 `references/change-impact.md`를 읽고 영향받는 결과를 `outdated`로 표시한다. 모든 단계를 매번 재생성하지 말고 영향 범위만 제안한다.
+1. `CONCEPT_LOCKED`: 브리프, Creative Intent와 타임코드 시나리오 승인
+2. `PLAN_LOCKED`: 샷 리스트, 통합 에셋 바이블과 참조 이미지 승인
+3. `STORYBOARD_LOCKED`: 모든 2x2 보드 승인
+
+기존 프로젝트가 이전 상태 이름을 사용하면 기능상 문제가 없는 한 이름 변경만을 위해 마이그레이션하지 않는다.
+
+승인된 내용을 수정할 때만 `references/change-impact.md`를 읽고 영향받는 결과를 `outdated`로 표시한다.
 
 ## 기본값
 
-사용자가 지정하지 않았을 때 다음 기본값을 사용하고 가정으로 명시한다.
+사용자가 지정하지 않은 비핵심 항목은 가정으로 기록한다.
 
 - 형식: short film
-- 목표 러닝타임: 90초
+- 러닝타임: 90초
 - 화면비: 16:9
 - 언어: 한국어
 - 대사 밀도: medium-low
-- 기본 표현: cinematic live-action
+- 표현: cinematic live-action
 - 연출 모드: directed
 - 스토리보드: 2x2, 페이지당 4패널
 
-장르, 핵심 결말, 주인공의 정체성처럼 결과를 근본적으로 바꾸는 정보는 임의로 고정하지 않는다.
+장르, 결말, 주인공 정체성처럼 결과를 근본적으로 바꾸는 정보는 임의로 잠그지 않는다.
 
-## 단계별 절차
+## 제작 절차
 
-### 1. 프로젝트 브리프
+### 1. Concept Package
 
-확인하거나 추론할 항목:
-- 목적, 형식, 러닝타임, 장르, 톤
-- 화면비, 플랫폼, 표현 방식
-- 대사 밀도, 관람 수위
-- 캐릭터·로케이션·생성 모델 제약
+브리프, Story와 Screenplay를 하나의 사용자 검토 묶음으로 진행한다.
 
-사소한 누락 때문에 작업을 중단하지 않는다. 한 번에 질문을 몰아서 하지 말고 가장 영향력이 큰 질문만 한다.
+1. 목적, 형식, 러닝타임, 톤, 화면비와 제작 제약을 `project-state.json`에 기록한다.
+2. `references/story-development.md`에 따라 Creative Intent, 원안 보존 요약, 로그라인, 시놉시스와 비트를 정한다.
+3. `references/screenplay-rules.md`에 따라 관찰 가능한 행동, 타임코드, 대사·음향과 중요한 상태를 `screenplay.md`에 작성한다.
+4. 전체 묶음을 한 번 검토받아 `CONCEPT_LOCKED`로 전환한다.
 
-### 2. 스토리 개발
+40초 안팎의 단일 씬 광고에서는 별도 Story Bible이나 Treatment 문서를 만들지 않는다. 복잡한 장편·다중 시퀀스 프로젝트에서만 필요성을 설명하고 추가한다.
 
-`references/story-development.md`를 따른다.
+### 2. Production Plan
 
-최소 산출물:
-- Creative Intent
-- 사용자 원안 보존 요약
-- AI 확장 사항
-- 로그라인
-- 주제
-- 주인공의 목표, 장애물, 손실, 감정 아크
-- 시놉시스
-- 비트 시트
-- 시퀀스 및 씬 아웃라인
+샷 설계와 에셋 설계를 한 묶음으로 진행한다.
 
-카메라 설계를 너무 일찍 고정하지 않는다.
+1. `references/shot-design-rules.md`에 따라 `shot-list.json`을 만든다.
+2. `references/asset-continuity-rules.md`에 따라 실제 등장 요소와 상태만 `asset-registry.json`에 등록한다.
+3. 스토리보드 연속성에 필요한 제품, 캐릭터와 로케이션 참조만 생성한다.
+4. 샷과 에셋 묶음을 한 번 검토받아 `PLAN_LOCKED`로 전환한다.
 
-### 3. 시나리오
+별도 캐릭터·로케이션·브랜드 시트는 사용자가 요구하거나 복잡도가 통합 레지스트리의 가독성을 해칠 때만 만든다.
 
-Story Lock 이후 `references/screenplay-rules.md`를 따른다.
+### 3. Pre-generation Validation
 
-최소 산출물:
-- 씬 헤딩
-- 영상으로 관찰 가능한 행동
-- 대사
-- 필수 음향
-- 감정 전환
-- 동선과 중요한 소품 상태
-- 씬별 예상 길이
-- 생성 가능성 위험
+보드 생성 직전에 한 번 실행한다.
 
-Script Lock 전에는 최종 샷 리스트를 잠그지 않는다.
+- 모든 Shot ID가 유효하고 고유한가
+- 샷 지속시간 합이 목표 러닝타임과 맞는가
+- 필요한 참조 이미지가 존재하는가
+- 모든 샷이 정확히 한 2x2 패널에 순서대로 배정됐는가
+- 마지막 페이지의 미사용 패널이 `EMPTY`인가
 
-### 4. 샷 설계
+`scripts/film_project.py validate`에 shot list, storyboard manifest, project state와 asset registry를 전달한다. 통과 결과는 내부 기록으로 끝내고 사용자에게 별도 승인을 요구하지 않는다.
 
-`references/shot-design-rules.md`를 따른다.
+### 4. Storyboard
 
-각 샷에는 최소한 다음을 둔다.
-- Shot ID와 Scene ID
-- 이야기 비트와 샷 목적
-- 샷 크기, 앵글, 렌즈 의도
-- 카메라와 피사체 움직임
-- 블로킹과 화면 방향
-- 시작 프레임과 종료 프레임
-- 예상 지속시간
-- 편집 진입·이탈점
-- 대사와 음향
-- 연속성 상태
-- 생성 난이도와 위험 요인
+`references/storyboard-policy.md`를 따른다.
 
-씬당 샷 수를 4개로 제한하지 않는다. 필요한 샷 수를 산출한다.
+1. `shot-list.json`에서 `storyboard-manifest.json`을 생성한다.
+2. 참조 에셋을 연결한다.
+3. 개별 패널이나 앵커를 만들지 않고 2x2 전체 페이지를 먼저 생성한다.
+4. 페이지 단위로 이야기 순서, 구도, 연속성과 빈 패널을 검토한다.
+5. 현재 결과와 관찰 사항을 사용자에게 제시한다.
+6. 사용자가 승인한 보드만 `APPROVED`로 기록한다.
 
-### 5. 프로덕션 브레이크다운과 바이블
+사용자 승인 없이 보드를 수정하거나 다시 생성하지 않는다.
 
-`references/asset-continuity-rules.md`를 따른다.
+### 5. Final Lock Validation
 
-추출 대상:
-- 캐릭터
-- 의상과 상태 변형
-- 로케이션과 시간대·날씨 변형
-- 소품과 상태 변화
-- 차량, 생물, 군중
-- 물리·환경·마법 효과
-- 반복되는 음향 요소
+보드 승인 후 한 번 실행한다.
 
-새로운 이야기 요소를 임의로 추가하지 않는다. 시나리오에 없는 에셋이 필요하면 제안으로 표시한다.
+- 모든 보드 이미지가 존재하는가
+- 모든 샷이 누락·중복 없이 순서대로 배정됐는가
+- 실제 샷 패널과 페이지가 `APPROVED`인가
+- 빈 패널이 유지됐는가
+- 프로젝트 상태가 `STORYBOARD_LOCKED`인가
 
-### 6. 스토리보드
+`scripts/film_project.py validate`에 storyboard manifest와 project state를 전달하고 `--require-approved`를 사용한다. 통과하면 결과와 미해결 항목을 보고하고 종료한다.
 
-`references/storyboard-policy.md`를 반드시 따른다.
+## 스토리보드 불변 조건
 
-불변 조건:
 - 모든 페이지는 2x2이다.
 - 페이지당 패널은 정확히 4개이다.
 - 한 패널은 한 샷만 나타낸다.
 - 순서는 좌상단 → 우상단 → 좌하단 → 우하단이다.
-- 한 씬에 필요한 만큼 페이지를 만든다.
-- 마지막 페이지의 미사용 패널은 명시적으로 비운다.
+- 필요한 만큼 페이지를 만든다.
+- 마지막 페이지의 미사용 패널은 비운다.
 - 샷을 중복하거나 임의로 추가하지 않는다.
-- 패널 이미지 안에 Shot ID나 설명 텍스트를 생성하지 않는다.
+- 패널 이미지 안에 Shot ID나 설명 텍스트를 넣지 않는다.
 
-기본 생성 방식:
-1. 샷별 독립 이미지 명세를 만든다.
-2. 샷별 패널 이미지를 개별 생성·검수한다.
-3. 승인된 4개 이하 패널을 2x2 페이지로 합성한다.
+## 프롬프트 기록
 
-2x2 전체 이미지를 한 번에 생성하는 방식은 사용자가 명시적으로 요구한 경우에만 대안으로 제시한다.
+프롬프트 로그는 기본 산출물이 아니다. 사용자가 재현성을 요청한 경우에만 다음 형태로 최소 기록한다.
 
-### 7. QA
+- 모든 보드에 공통인 제약 한 번
+- 각 보드의 패널별 차이
+- 참조 이미지와 출력 경로
+- 생성 버전과 승인 상태
 
-`references/qa-checklist.md`를 따른다.
-
-반드시 검사할 항목:
-- 원안과 Creative Intent 보존
-- 씬의 목적과 인과관계
-- 목표 러닝타임
-- 시나리오의 영상화 가능성
-- 샷 비트 누락과 불필요한 중복
-- 180도 축, 시선, 화면 이동 방향
-- 캐릭터·의상·소품·로케이션 상태
-- Shot ID의 누락·중복
-- 모든 보드의 2x2 준수
-- 보드 순서와 샷 리스트 일치
-
-## 출력 계약
-
-각 단계는 가능하면 두 층으로 제공한다.
-
-1. 사람이 검토하는 요약 또는 Markdown 문서
-2. 후속 단계가 소비하는 JSON 데이터
-
-권장 파일명:
-- `project-state.json`
-- `story-bible.md`, `story-bible.json`
-- `screenplay.md`, `screenplay.json`
-- `shot-list.md`, `shot-list.json`
-- `asset-registry.md`, `asset-registry.json`
-- `storyboard-manifest.json`
-
-스키마가 필요하면 `schemas/`의 해당 파일을 읽는다.
+공통 제약을 보드마다 반복 복사하지 않는다.
 
 ## ID 규칙
 
@@ -225,32 +206,32 @@ Script Lock 전에는 최종 샷 리스트를 잠그지 않는다.
 - Location: `LOC-001`
 - Costume: `COST-001`
 - Prop: `PROP-001`
-- Take: `S001-SH001-T001`
 
-기존 프로젝트의 ID 체계가 이미 안정적으로 사용되고 있으면 강제로 변경하지 않는다.
+기존 프로젝트의 안정된 ID 체계는 강제로 변경하지 않는다.
 
 ## 파일 읽기 지침
 
-작업에 필요한 문서만 읽는다.
+현재 단계에 필요한 참조만 읽는다.
 
-- 스토리 개발: `references/story-development.md`
-- 시나리오: `references/screenplay-rules.md`
-- 샷 설계: `references/shot-design-rules.md`
-- 에셋·연속성: `references/asset-continuity-rules.md`
-- 스토리보드: `references/storyboard-policy.md`
-- 수정 영향: `references/change-impact.md`
-- 검수: `references/qa-checklist.md`
-
-프로젝트 구조를 만들거나 검증해야 하면 `scripts/film_project.py --help`를 확인한다.
+- Story: `references/story-development.md`
+- Screenplay: `references/screenplay-rules.md`
+- Shot design: `references/shot-design-rules.md`
+- Asset continuity: `references/asset-continuity-rules.md`
+- Storyboard: `references/storyboard-policy.md`
+- Revision: `references/change-impact.md`
+- Validation: `references/qa-checklist.md`
+- Project state schema: `references/schemas/project-state.schema.json`
+- Shot list schema: `references/schemas/shot-list.schema.json`
+- Asset registry schema: `references/schemas/asset-registry.schema.json`
+- Storyboard schema: `references/schemas/storyboard-manifest.schema.json`
 
 ## 완료 기준
 
-V1 프리프로덕션 완료는 다음 조건을 모두 만족할 때다.
+- Concept Package가 승인됐다.
+- Production Plan이 승인됐다.
+- 모든 샷이 정확히 한 2x2 패널에 배정됐다.
+- 모든 보드가 사용자 승인을 받았다.
+- 최종 검증이 통과했다.
+- 상태가 `STORYBOARD_LOCKED`다.
 
-- 확정된 시나리오가 존재한다.
-- 모든 씬의 샷 리스트가 존재한다.
-- 필요한 에셋과 연속성 상태가 등록되어 있다.
-- 모든 샷이 정확히 한 스토리보드 패널에 배정되어 있다.
-- 모든 스토리보드 페이지가 2x2 형식이다.
-- 개별 샷의 이미지 또는 영상 생성 명세가 존재한다.
-- QA에서 치명적 누락이 없다.
+완료하면 기본 파이프라인을 종료한다. 개별 이미지, 업스케일, 애니매틱 또는 영상 제작으로 자동 진행하지 않는다.

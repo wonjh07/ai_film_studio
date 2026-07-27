@@ -1,6 +1,6 @@
 {
   "$schema": "https://json-schema.org/draft/2020-12/schema",
-  "$id": "https://example.local/ai-film-studio/project-state.schema.json",
+  "$id": "https://example.local/ai-film-studio/references/schemas/project-state.schema.json",
   "title": "AI Film Project State",
   "type": "object",
   "required": [

@@ -49,15 +49,11 @@ def command_init(args: argparse.Namespace) -> int:
         },
         "current_phase": "IDEA",
         "locks": {
-            "creative_intent": False,
-            "story": False,
-            "screenplay": False,
-            "shot_list": False,
-            "asset_bible": False,
+            "concept": False,
+            "production_plan": False,
             "storyboard": False,
         },
         "versions": {
-            "story_bible": 0,
             "screenplay": 0,
             "shot_list": 0,
             "asset_registry": 0,
@@ -113,11 +109,16 @@ def build_storyboard_manifest(shot_list: dict[str, Any]) -> dict[str, Any]:
                 "board_id": f"{scene_id}-BD{page_index + 1:03d}",
                 "scene_id": scene_id,
                 "layout": "2x2",
+                "status": "PLANNED",
+                "approval": "PENDING",
                 "panels": panels,
             })
     return {
         "version": 1,
         "based_on_shot_list_version": shot_list.get("version", 1),
+        "status": "DRAFT",
+        "board_type": "PLANNING",
+        "generation_mode": "DIRECT_2X2_FIRST",
         "layout": "2x2",
         "panels_per_page": 4,
         "pages": pages,
@@ -211,12 +212,91 @@ def validate_storyboard(shot_list: dict[str, Any], storyboard: dict[str, Any]) -
     return errors
 
 
+def validate_runtime(shot_list: dict[str, Any], project_state: dict[str, Any]) -> list[str]:
+    target = project_state.get("project", {}).get("target_runtime_seconds")
+    if not isinstance(target, (int, float)):
+        return ["Project state has no valid target_runtime_seconds"]
+    actual = sum(
+        shot.get("duration_seconds", 0)
+        for _, shot in iter_shots(shot_list)
+        if isinstance(shot.get("duration_seconds"), (int, float))
+    )
+    if not math.isclose(actual, target, abs_tol=0.01):
+        return [f"Shot duration total {actual:g}s does not match target {target:g}s"]
+    return []
+
+
+def validate_asset_references(asset_registry: dict[str, Any], base_dir: Path) -> list[str]:
+    errors: list[str] = []
+    for group in asset_registry.get("assets", {}).values():
+        if not isinstance(group, list):
+            continue
+        for asset in group:
+            if not isinstance(asset, dict):
+                continue
+            reference = asset.get("reference")
+            if isinstance(reference, str) and not (base_dir / reference).is_file():
+                errors.append(
+                    f"Asset {asset.get('id', '<unknown>')} reference not found: {reference}"
+                )
+    return errors
+
+
+def validate_storyboard_lock(
+    storyboard: dict[str, Any],
+    base_dir: Path | None = None,
+    project_state: dict[str, Any] | None = None,
+) -> list[str]:
+    errors: list[str] = []
+    if storyboard.get("status") != "LOCKED":
+        errors.append("Storyboard manifest status must be LOCKED")
+    for page in storyboard.get("pages", []):
+        board_id = page.get("board_id")
+        if page.get("status") != "APPROVED":
+            errors.append(f"Board {board_id} status must be APPROVED")
+        if page.get("approval") != "APPROVED":
+            errors.append(f"Board {board_id} approval must be APPROVED")
+        image_path = page.get("image_path")
+        if base_dir is not None:
+            if not isinstance(image_path, str) or not (base_dir / image_path).is_file():
+                errors.append(f"Board {board_id} image not found: {image_path!r}")
+        for panel in page.get("panels", []):
+            shot_id = panel.get("shot_id")
+            status = panel.get("status")
+            if shot_id is not None and status != "APPROVED":
+                errors.append(f"Panel {shot_id} status must be APPROVED")
+    if project_state is not None:
+        if project_state.get("current_phase") != "STORYBOARD_LOCKED":
+            errors.append("Project current_phase must be STORYBOARD_LOCKED")
+        if project_state.get("locks", {}).get("storyboard") is not True:
+            errors.append("Project storyboard lock must be true")
+    return errors
+
+
 def command_validate(args: argparse.Namespace) -> int:
     shot_list = read_json(Path(args.shot_list))
     errors = validate_shot_list(shot_list)
+    project_state = read_json(Path(args.project_state)) if args.project_state else None
+    if project_state is not None:
+        errors.extend(validate_runtime(shot_list, project_state))
+    if args.asset_registry:
+        asset_path = Path(args.asset_registry)
+        asset_registry = read_json(asset_path)
+        errors.extend(validate_asset_references(asset_registry, asset_path.parent))
     if args.storyboard:
-        storyboard = read_json(Path(args.storyboard))
+        storyboard_path = Path(args.storyboard)
+        storyboard = read_json(storyboard_path)
         errors.extend(validate_storyboard(shot_list, storyboard))
+        if args.require_approved:
+            errors.extend(
+                validate_storyboard_lock(
+                    storyboard,
+                    storyboard_path.parent,
+                    project_state,
+                )
+            )
+    elif args.require_approved:
+        errors.append("--require-approved requires --storyboard")
     if errors:
         for error in errors:
             print(f"ERROR: {error}", file=sys.stderr)
@@ -246,6 +326,13 @@ def build_parser() -> argparse.ArgumentParser:
     p_validate = sub.add_parser("validate", help="Validate shot IDs and fixed 2x2 storyboard assignment")
     p_validate.add_argument("--shot-list", required=True)
     p_validate.add_argument("--storyboard")
+    p_validate.add_argument("--project-state")
+    p_validate.add_argument("--asset-registry")
+    p_validate.add_argument(
+        "--require-approved",
+        action="store_true",
+        help="Apply final STORYBOARD_LOCKED approval and file checks",
+    )
     p_validate.set_defaults(func=command_validate)
     return parser
 

@@ -1,6 +1,6 @@
 {
   "$schema": "https://json-schema.org/draft/2020-12/schema",
-  "$id": "https://example.local/ai-film-studio/storyboard-manifest.schema.json",
+  "$id": "https://example.local/ai-film-studio/references/schemas/storyboard-manifest.schema.json",
   "title": "Storyboard Manifest",
   "type": "object",
   "required": [

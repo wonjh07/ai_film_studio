@@ -1,6 +1,6 @@
 {
   "$schema": "https://json-schema.org/draft/2020-12/schema",
-  "$id": "https://example.local/ai-film-studio/asset-registry.schema.json",
+  "$id": "https://example.local/ai-film-studio/references/schemas/asset-registry.schema.json",
   "title": "Asset Registry",
   "type": "object",
   "required": [
