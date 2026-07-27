@@ -1,0 +1,25 @@
+# Shot Card
+
+- Shot ID:
+- Scene ID:
+- Story beat:
+- Purpose:
+- Shot size:
+- Camera angle:
+- Lens intent:
+- Camera movement:
+- Subject action:
+- Blocking start:
+- Blocking end:
+- Screen direction:
+- Duration:
+- Start frame:
+- End frame:
+- Transition in:
+- Transition out:
+- Dialogue:
+- Sound:
+- Continuity references:
+- Generation difficulty:
+- Risk factors:
+- Alternate approach:

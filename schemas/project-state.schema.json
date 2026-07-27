@@ -1,0 +1,93 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://example.local/ai-film-studio/project-state.schema.json",
+  "title": "AI Film Project State",
+  "type": "object",
+  "required": [
+    "project",
+    "current_phase",
+    "locks",
+    "versions",
+    "assumptions",
+    "unresolved_items",
+    "outdated_outputs"
+  ],
+  "properties": {
+    "project": {
+      "type": "object",
+      "required": [
+        "id",
+        "title",
+        "language",
+        "target_runtime_seconds",
+        "aspect_ratio",
+        "storyboard_layout"
+      ],
+      "properties": {
+        "id": {
+          "type": "string",
+          "pattern": "^FILM-[0-9]{3,}$"
+        },
+        "title": {
+          "type": "string",
+          "minLength": 1
+        },
+        "language": {
+          "type": "string"
+        },
+        "target_runtime_seconds": {
+          "type": "number",
+          "exclusiveMinimum": 0
+        },
+        "aspect_ratio": {
+          "type": "string"
+        },
+        "storyboard_layout": {
+          "const": "2x2"
+        },
+        "directing_mode": {
+          "enum": [
+            "conservative",
+            "directed"
+          ]
+        }
+      },
+      "additionalProperties": true
+    },
+    "current_phase": {
+      "type": "string"
+    },
+    "locks": {
+      "type": "object",
+      "additionalProperties": {
+        "type": "boolean"
+      }
+    },
+    "versions": {
+      "type": "object",
+      "additionalProperties": {
+        "type": "integer",
+        "minimum": 0
+      }
+    },
+    "assumptions": {
+      "type": "array",
+      "items": {
+        "type": "string"
+      }
+    },
+    "unresolved_items": {
+      "type": "array",
+      "items": {
+        "type": "string"
+      }
+    },
+    "outdated_outputs": {
+      "type": "array",
+      "items": {
+        "type": "string"
+      }
+    }
+  },
+  "additionalProperties": true
+}

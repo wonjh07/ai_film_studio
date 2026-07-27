@@ -1,0 +1,8 @@
+interface:
+  display_name: "AI 영화 제작소"
+  short_description: "아이디어를 시나리오·샷·2x2 스토리보드로 설계"
+  brand_color: "#151515"
+  default_prompt: "이 아이디어를 AI 영화 프리프로덕션 프로젝트로 발전시켜줘. 현재 단계와 가정을 먼저 정리하고 필요한 산출물을 순서대로 만들어줘."
+
+policy:
+  allow_implicit_invocation: true

@@ -1,0 +1,70 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://example.local/ai-film-studio/screenplay.schema.json",
+  "title": "Screenplay",
+  "type": "object",
+  "required": [
+    "version",
+    "based_on_story_version",
+    "scenes"
+  ],
+  "properties": {
+    "version": {
+      "type": "integer",
+      "minimum": 1
+    },
+    "based_on_story_version": {
+      "type": "integer",
+      "minimum": 1
+    },
+    "scenes": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "required": [
+          "scene_id",
+          "heading",
+          "purpose",
+          "action",
+          "estimated_duration_seconds"
+        ],
+        "properties": {
+          "scene_id": {
+            "type": "string",
+            "pattern": "^S[0-9]{3}$"
+          },
+          "heading": {
+            "type": "string"
+          },
+          "purpose": {
+            "type": "string"
+          },
+          "action": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
+          },
+          "dialogue": {
+            "type": "array",
+            "items": {
+              "type": "object"
+            }
+          },
+          "estimated_duration_seconds": {
+            "type": "number",
+            "minimum": 0
+          },
+          "generation_risks": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
+          }
+        },
+        "additionalProperties": true
+      }
+    }
+  },
+  "additionalProperties": true
+}

@@ -1,0 +1,90 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://example.local/ai-film-studio/shot-list.schema.json",
+  "title": "Shot List",
+  "type": "object",
+  "required": [
+    "version",
+    "based_on_screenplay_version",
+    "scenes"
+  ],
+  "properties": {
+    "version": {
+      "type": "integer",
+      "minimum": 1
+    },
+    "based_on_screenplay_version": {
+      "type": "integer",
+      "minimum": 1
+    },
+    "scenes": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "required": [
+          "scene_id",
+          "shots"
+        ],
+        "properties": {
+          "scene_id": {
+            "type": "string",
+            "pattern": "^S[0-9]{3}$"
+          },
+          "shots": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "required": [
+                "shot_id",
+                "purpose",
+                "shot_size",
+                "duration_seconds",
+                "start_frame",
+                "end_frame"
+              ],
+              "properties": {
+                "shot_id": {
+                  "type": "string",
+                  "pattern": "^S[0-9]{3}-SH[0-9]{3}$"
+                },
+                "purpose": {
+                  "type": "string"
+                },
+                "shot_size": {
+                  "type": "string"
+                },
+                "duration_seconds": {
+                  "type": "number",
+                  "exclusiveMinimum": 0
+                },
+                "start_frame": {
+                  "type": "string"
+                },
+                "end_frame": {
+                  "type": "string"
+                },
+                "generation_difficulty": {
+                  "enum": [
+                    "LOW",
+                    "MEDIUM",
+                    "HIGH"
+                  ]
+                },
+                "risk_factors": {
+                  "type": "array",
+                  "items": {
+                    "type": "string"
+                  }
+                }
+              },
+              "additionalProperties": true
+            }
+          },
+          "minItems": 1
+        },
+        "additionalProperties": true
+      }
+    }
+  },
+  "additionalProperties": true
+}
